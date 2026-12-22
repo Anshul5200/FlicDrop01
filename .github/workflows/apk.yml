@@ -1,0 +1,39 @@
+
+name: Build apps
+
+on: [push, workflow_dispatch]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlickDrop-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+  windows-setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - working-directory: laptop
+        run: pyinstaller --noconfirm --onefile --windowed --name FlickDrop --icon logo.ico --add-data "laptop.html;." --add-data "phone.html;." --add-data "logo.png;." --add-data "jsQR.js;." flickdrop.py
+      - run: choco install innosetup -y
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlickDrop-Setup
+          path: out/FlickDrop-Setup.exe
