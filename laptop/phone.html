@@ -1,0 +1,215 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FlickDrop</title><link rel="icon" type="image/png" href="/logo.png"><link rel="apple-touch-icon" href="/logo.png"><style>
+*{box-sizing:border-box;margin:0}
+:root{--glass:linear-gradient(145deg,#ffffff1c,#ffffff08);--edge:1px solid #ffffff22;--grad:linear-gradient(100deg,#22d3ee,#6366f1 45%,#d946ef)}
+html{background:#070918}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;filter:blur(40px);background:radial-gradient(circle at 25% 30%,#4f46e577,transparent 35%),radial-gradient(circle at 75% 25%,#d946ef55,transparent 32%),radial-gradient(circle at 60% 78%,#06b6d455,transparent 35%);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate3d(6%,-5%,0) rotate(14deg) scale(1.12)}}
+.brand{font-weight:800;font-size:26px;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.by{font-size:13px;opacity:.8;letter-spacing:.04em}.by b{color:#a5b4fc}
+header,footer{text-align:center}
+footer{font-size:13px;opacity:.75;padding:6px}
+@keyframes radar{from{transform:scale(.4);opacity:.8}to{transform:scale(1.6);opacity:0}}
+nav{display:flex;gap:6px;margin-top:8px;padding:5px;border-radius:20px;background:var(--glass);border:var(--edge)}
+nav button,.to button{flex:1;border:0;border-radius:15px;padding:11px 4px;background:none;color:#eef;font:inherit;font-weight:600}
+nav button.on,.to button.on{background:var(--grad);box-shadow:0 8px 24px #6366f166}
+.to{display:flex;gap:6px;margin-top:10px}.to button{border:var(--edge);font-size:.85em}
+#badge{display:inline-block;min-width:1.5em;margin-left:5px;border-radius:9px;background:#d946ef;font-size:12px}#badge:empty{display:none}
+section[hidden]{display:none}
+main,aside{background:var(--glass);border:var(--edge);backdrop-filter:blur(18px);box-shadow:0 20px 60px #0006;margin-top:12px}
+main{border-radius:28px;padding:20px;transition:.25s;position:relative;overflow:hidden;min-height:430px}
+main.over{border-color:#a5b4fc;box-shadow:0 0 60px #6366f1aa inset;transform:scale(1.01)}
+main p,aside p{opacity:.72;margin-top:6px;font-size:.9em}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:14px;margin-top:18px;position:relative}
+.radar{position:absolute;left:50%;top:62%;width:220px;height:220px;margin:-110px;display:grid;place-items:center;font-size:54px;pointer-events:none}
+.radar i{position:absolute;inset:0;border:2px solid #818cf8;border-radius:50%;animation:radar 3s ease-out infinite}
+.radar i:nth-child(2){animation-delay:1s}.radar i:nth-child(3){animation-delay:2s}
+main:has(.card) .radar{display:none}
+.card{min-width:0;background:var(--glass);border:var(--edge);border-radius:20px;padding:10px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.pic{height:125px;border-radius:13px;background:#ffffff12 center/cover;display:grid;place-items:center;font-size:40px}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:8px;font-size:13px}
+.bar{height:6px;background:#ffffff1c;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .15s}
+.meta{font-size:11px;opacity:.65;margin-top:5px}
+#glow{position:fixed;width:280px;height:460px;margin:-230px -140px;border-radius:50%;background:radial-gradient(closest-side,#e0e7ffcc,#6366f166 50%,transparent);pointer-events:none;opacity:0;transition:opacity .25s;z-index:8}
+#ghost{position:fixed;left:0;top:0;border-radius:24px;background:#6366f1 center/cover;box-shadow:0 30px 70px #000a,0 0 70px #818cf8aa;pointer-events:none;opacity:0;z-index:9;display:grid;place-items:center;font-size:64px}
+.ring{position:fixed;width:40px;height:40px;margin:-20px;border:3px solid #a5b4fc;border-radius:50%;pointer-events:none;z-index:10;animation:ring .8s ease-out forwards}
+.spark{position:fixed;width:9px;height:9px;margin:-4px;border-radius:50%;pointer-events:none;z-index:10}
+@keyframes ring{to{transform:scale(9);opacity:0}}@keyframes pop{from{transform:scale(.3);opacity:0}}
+aside{border-radius:24px;padding:20px;text-align:center}
+aside img{width:min(220px,100%);border-radius:18px;margin:14px 0 4px;padding:4px;background:var(--grad)}
+select{width:100%;margin-top:10px;padding:9px;border-radius:10px;border:var(--edge);background:#151a38;color:#eef;font:inherit;font-size:13px}
+aside small{opacity:.55;word-break:break-all;display:block;margin-top:8px}
+@media(prefers-reduced-motion:reduce){body::before,.radar i{animation:none!important}}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{font:16px system-ui,sans-serif;color:#eef;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;width:100%;max-width:900px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 20px max(12px,env(safe-area-inset-bottom));overflow-x:clip}
+header{padding:4px}
+#portal{min-height:105px;display:grid;place-items:center;text-align:center;border-radius:28px;margin-top:8px;background:var(--glass);border:var(--edge);transition:.2s;font-size:19px}
+#portal.hot{background:var(--grad);transform:scale(1.05);box-shadow:0 0 50px #818cf8}
+label,.btn{display:block;width:100%;text-align:center;border:0;border-radius:18px;padding:16px;background:var(--grad);color:#fff;font:inherit;font-weight:600;margin-top:12px;text-decoration:none;box-shadow:0 10px 30px #6366f155}
+.btn.alt{background:var(--glass);border:var(--edge);box-shadow:none}
+.btn[hidden]{display:none}
+#tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:16px}
+.tile{aspect-ratio:1;border-radius:20px;background:#ffffff18 center/cover;border:var(--edge);touch-action:none;position:relative;display:flex;align-items:flex-end;overflow:hidden;font-size:11px;box-shadow:0 10px 24px #0007}
+.tile span{width:100%;background:#000a;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile i{position:absolute;left:0;top:0;height:6px;background:var(--grad);width:0}
+.tile.lift{opacity:.25}
+.fly{position:fixed;z-index:9;pointer-events:none;border-radius:24px;background:#6366f1 center/cover;box-shadow:0 24px 60px #000b,0 0 40px #818cf899;display:grid;place-items:center;font-size:64px}
+#view{position:fixed;inset:0;z-index:20;background:#000e center/contain no-repeat;display:none}#view a,#view button{position:absolute;bottom:24px;left:20px;right:20px;width:auto}#view button{bottom:92px}
+h3{margin-top:24px;font-size:15px;opacity:.7}
+footer{margin-top:auto;padding-top:24px}
+@media(min-width:700px){body{font-size:19px;padding-left:36px;padding-right:36px}#portal{min-height:150px;font-size:24px}#tray{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}.brand{font-size:36px}}
+@media(max-height:500px){#portal{min-height:70px}}
+</style></head><body>
+<header><img src="/logo.png" alt="" width="52" height="52" draggable="false"><div class="brand">FlickDrop</div><div class="by">Created by <b>Anshul Sharma</b></div></header>
+<nav><button data-tab="send" class="on">Send</button><button data-tab="recv">Receive<span id="badge"></span></button><button data-tab="qr">QR</button></nav>
+<section id="send">
+<div class="to"><button data-to="laptop">To laptop</button><button data-to="device">To phone / tablet</button></div>
+<div id="portal"><div><b id="arrow">⬅ Laptop</b><br><small id="status">Connecting…</small></div></div>
+<button class="btn alt" id="sideb">My laptop is on the left (tap to change)</button>
+<label>Choose photos or files<input id="pick" type="file" multiple hidden></label>
+<div id="tray"></div>
+<button class="btn alt" id="all" hidden>Send all</button>
+</section>
+<section id="recv" hidden><main id="zone"><h2>Drop zone</h2><p>Keep the other device beside this screen. A photo dragged towards it lands here. Tap a file to view or save it.</p><div id="grid"></div><div class="radar"><i></i><i></i><i></i>📲</div></main></section>
+<section id="qr" hidden><aside><h2>Connect another device</h2><img id="code" alt="QR code"><p>Scan with the other phone or tablet camera.</p><select id="net" aria-label="Network"></select><small id="url"></small>
+<label class="btn alt">📷 Scan laptop QR<input id="scan" type="file" accept="image/*" capture="environment" hidden></label></aside></section>
+<div id="glow"></div><div id="ghost"></div>
+<div id="view"><button class="btn alt">Close</button><a class="btn">Save</a></div>
+<script src="/jsQR.js"></script>
+<footer>FlickDrop · Created by <b>Anshul Sharma</b></footer>
+<script>
+let ME=Math.random().toString(36).slice(2);try{ME=localStorage.me||(localStorage.me=ME)}catch{}
+const K=new URLSearchParams(location.search).get("k"),$=s=>document.querySelector(s),items=[],seen=new Set();
+let chain=Promise.resolve(),busy=false,next=null;
+/* drag updates: only one request in flight, newest position wins */
+function tell(m){ if(next&&next.phase!=="move"){chain=chain.then(()=>post(next));} next=m; pump(); }
+function post(m){return fetch(`/drag?k=${K}`,{method:"POST",body:JSON.stringify(m)}).catch(()=>{})}
+async function pump(){ if(busy)return; busy=true; while(next){const m=next;next=null;await post(m)} busy=false; }
+const it_aspect=new Map();
+let side="left";try{side=localStorage.side||"left"}catch{}
+let target="laptop";try{target=localStorage.target||"laptop"}catch{}
+const who=()=>target==="laptop"?"laptop":"phone / tablet",ready=()=>`Drag a photo towards the ${who()}`;
+function showSide(){const n=target==="laptop"?"Laptop":"Phone / tablet";$("#arrow").textContent=side==="left"?`⬅ ${n}`:`${n} ➡`;$("#sideb").textContent=`The ${who()} is on the ${side} (tap to change)`;
+ document.querySelectorAll("[data-to]").forEach(b=>b.classList.toggle("on",b.dataset.to===target))}
+document.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{target=b.dataset.to;try{localStorage.target=target}catch{}showSide();if(es.readyState===1)$("#status").textContent=ready()});
+$("#sideb").onclick=()=>{side=side==="left"?"right":"left";try{localStorage.side=side}catch{}showSide()};showSide();
+async function thumb(file){ if(!file.type.startsWith("image/"))return "";
+ try{const u=URL.createObjectURL(file),i=new Image();i.src=u;await i.decode();const s=Math.min(1,360/Math.max(i.width,i.height)),c=document.createElement("canvas");
+ it_aspect.set(file,i.height/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL("image/jpeg",.7)}catch{return ""}}
+$("#pick").onchange=async e=>{for(const f of [...e.target.files]){const el=document.createElement("div");el.className="tile";
+ el.innerHTML="<i></i><span></span>";el.querySelector("span").textContent=f.name;$("#tray").append(el);
+ const it={file:f,el,thumb:"",sent:false};items.push(it);bind(it);$("#all").hidden=false;
+ it.thumb=await thumb(f);if(it.thumb)el.style.backgroundImage=`url("${it.thumb}")`;} e.target.value=""};
+function bind(it){ let g,sx,sy,lastX,lastT,v,w,h,c,dest;
+ /* toward = how close the finger is to the laptop-side edge; the photo runs ahead of the finger there so it can cross over */
+ const place=e=>{const W=innerWidth,f=side==="left"?e.clientX/W:1-e.clientX/W;const extra=Math.max(0,.45-f)*.55*W*(side==="left"?-1:1);c={x:sx+(e.clientX-sx)+extra,y:e.clientY};return {f}};
+ const msg=phase=>({phase,side,to:dest,from:ME,cx:c.x/innerWidth,cy:c.y/innerHeight,w:w/innerWidth,aspect:h/w});
+ const draw=()=>g.style.transform=`translate(${c.x-w/2}px,${c.y-h/2}px)`;
+ it.el.onpointerdown=e=>{if(g||it.busy)return;dest=target;it.el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;lastX=sx;lastT=e.timeStamp;v=0;
+  const asp=it_aspect.get(it.file)||1;w=Math.min(innerWidth*.7,innerHeight*.5/asp);h=w*asp;
+  g=document.createElement("div");g.className="fly";g.style.cssText=`left:0;top:0;width:${w}px;height:${h}px`;
+  if(it.thumb)g.style.backgroundImage=`url("${it.thumb}")`;else g.textContent="📄";document.body.append(g);
+  c={x:sx,y:sy};draw();const r=it.el.getBoundingClientRect();g.animate([{transform:`translate(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px) scale(${r.width/w})`},{transform:g.style.transform}],{duration:180,easing:"ease-out"});
+  it.el.classList.add("lift");navigator.vibrate?.(15);tell({...msg("start"),thumb:it.thumb})};
+ it.el.onpointermove=e=>{if(!g)return;const d=Math.max(1,e.timeStamp-lastT);v=(side==="left"?lastX-e.clientX:e.clientX-lastX)/d;lastX=e.clientX;lastT=e.timeStamp;
+  const {f}=place(e);draw();$("#portal").classList.toggle("hot",f<.3);tell(msg("move"))};
+ const end=(e,cancel)=>{if(!g)return;const ghost=g;g=null;$("#portal").classList.remove("hot");
+  const moved=side==="left"?sx-e.clientX:e.clientX-sx,f=side==="left"?e.clientX/innerWidth:1-e.clientX/innerWidth;
+  const go=!cancel&&moved>30&&(f<.25||v>.6);
+  tell(msg(go?"throw":"cancel"));
+  const to=go?`translate(${side==="left"?-w-60:innerWidth+60}px,${c.y-h/2}px)`:`translate(${sx-w/2}px,${sy-h/2}px) scale(.3)`;
+  ghost.animate([{transform:ghost.style.transform},{transform:to}],{duration:go?350:220,easing:"ease-in",fill:"forwards"}).onfinish=()=>{ghost.remove();if(!go)it.el.classList.remove("lift")};
+  if(go)upload(it,dest);};
+ it.el.onpointerup=e=>end(e,false);it.el.onpointercancel=e=>end(e,true);
+}
+let queueUp=Promise.resolve();
+function upload(it,dest){ if(it.busy)return;it.busy=true;it.el.classList.remove("lift");const bar=it.el.querySelector("i"),label=it.el.querySelector("span");label.textContent="Waiting…";
+ queueUp=queueUp.then(()=>new Promise(ok=>{const x=new XMLHttpRequest();x.open("POST",`/upload?k=${K}&from=${ME}&to=${dest}&name=${encodeURIComponent(it.file.name)}`);
+  x.upload.onprogress=e=>{bar.style.width=e.loaded/e.total*100+"%";label.textContent=Math.round(e.loaded/e.total*100)+"%"};
+  const fail=()=>{it.busy=false;label.textContent="Failed. Drag again";ok()};
+  x.onload=()=>{if(x.status!==200)return fail();it.sent=true;label.textContent=dest==="device"?"✓ Sent":"✓ On laptop";bar.style.width="100%";ok()};x.onerror=fail;x.send(it.file)}));}
+$("#all").onclick=()=>items.filter(i=>!i.sent&&!i.busy).forEach(i=>upload(i,target));
+/* The page is plain http, so browsers block a live camera. The phone's camera takes a photo instead. */
+async function readQR(file){ const u=URL.createObjectURL(file),img=new Image();
+ try{img.src=u;await img.decode();
+  for(const max of [1000,1600,600]){const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const g=c.getContext("2d");g.drawImage(img,0,0,c.width,c.height);
+   const d=g.getImageData(0,0,c.width,c.height),r=jsQR(d.data,c.width,c.height);if(r)return r.data}
+  return ""}finally{URL.revokeObjectURL(u)}}
+/* Only follow a FlickDrop link to an address on a local network. */
+function laptopLink(text){try{const u=new URL(text);
+ const local=/^(10|192\.168|172\.(1[6-9]|2\d|3[01]))(\.\d{1,3}){2,3}$/.test(u.hostname);
+ return u.protocol==="http:"&&local&&u.pathname==="/phone"&&u.searchParams.get("k")?u.href:""}catch{return ""}}
+$("#scan").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ let text="";try{text=await readQR(f)}catch{}
+ const link=laptopLink(text);
+ if(!link)return alert(text?"That is not a FlickDrop QR code.":"No QR code found. Fill the picture with the code and try again.");
+ if(items.some(i=>!i.sent)&&!confirm("Connect again? Chosen files that are not sent yet will be cleared."))return;
+ location.href=link};
+/* Receive: the same flying photo, glow, ring and drop zone as the laptop screen. */
+const ghost=$("#ghost"),glow=$("#glow"),zone=$("#zone"),cards={},flown=new Set();
+const isImg=n=>/\.(jpe?g|png|gif|webp|bmp)$/i.test(n);
+let unread=0,tab="send";
+function show(t){tab=t;["send","recv","qr"].forEach(i=>$("#"+i).hidden=i!==t);
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+ if(t==="recv"){unread=0;$("#badge").textContent=""} if(t==="qr")networks()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let pos={x:-999,y:0},aim={...pos},gw=240,gh=240,visible=false,flying=false,from="",hideT;
+const at=(x,y,s=1)=>`translate(${x-gw/2}px,${y-gh/2}px) scale(${s})`;
+(function frame(){ if(!flying){pos.x+=(aim.x-pos.x)*.45;pos.y+=(aim.y-pos.y)*.45;ghost.style.transform=at(pos.x,pos.y);ghost.style.opacity=visible?1:0} requestAnimationFrame(frame)})();
+function hide(){visible=false;from="";glow.style.opacity=0;zone.classList.remove("over")}
+function drag(m){
+ if(m.from===ME||(m.phase!=="start"&&m.from!==from))return;
+ clearTimeout(hideT);
+ const S=Math.min(380,innerWidth*.6),left=m.side!=="right";
+ const x=left?innerWidth+m.cx*S:(m.cx-1)*S,y=Math.max(0,Math.min(1,m.cy))*innerHeight;
+ if(m.phase==="start"){ghost.getAnimations().forEach(a=>a.cancel());flying=false;from=m.from;
+  gw=Math.max(40,Math.min(1,m.w)*S);gh=gw*Math.max(.3,Math.min(2.5,m.aspect));
+  const img=m.thumb&&m.thumb.startsWith("data:image/");
+  Object.assign(ghost.style,{width:gw+"px",height:gh+"px",backgroundImage:img?`url("${m.thumb}")`:""});
+  ghost.textContent=img?"":"📄";pos={x,y}}
+ aim={x,y};visible=true;
+ const near=Math.max(0,Math.min(1,1-(left?m.cx:1-m.cx)*1.6));
+ Object.assign(glow.style,{left:(left?innerWidth:0)+"px",top:y+"px",opacity:near});
+ zone.classList.toggle("over",near>.5);
+ if(m.phase==="cancel"){aim.x=left?innerWidth+gw:-gw;glow.style.opacity=0;zone.classList.remove("over");hideT=setTimeout(hide,300)}
+ else if(m.phase==="throw"){flown.add(m.from);show("recv");scrollTo(0,0);flying=true;from="";glow.style.opacity=0;zone.classList.remove("over");
+  const tx=left?innerWidth-gw*.55:gw*.55,ty=Math.max(gh*.6,Math.min(innerHeight-gh*.6,y)),r=zone.getBoundingClientRect();
+  const a=ghost.animate([{transform:ghost.style.transform,opacity:1},
+   {transform:at(tx,ty,1.12),opacity:1,offset:.35},{transform:at(tx,ty,1),opacity:1,offset:.65},
+   {transform:at(r.left+90,r.top+200,.3),opacity:0}],{duration:1300,easing:"cubic-bezier(.3,.7,.2,1)",fill:"forwards"});
+  setTimeout(()=>{ring(tx,ty);navigator.vibrate?.(40)},400);
+  a.onfinish=()=>{visible=false;flying=false;ghost.style.opacity=0;pos={x:-999,y:0};aim={...pos};a.cancel()}}
+ else hideT=setTimeout(hide,6000);
+}
+function ring(x,y){const e=document.createElement("div");e.className="ring";e.style.left=x+"px";e.style.top=y+"px";document.body.append(e);setTimeout(()=>e.remove(),900);
+ for(let i=0;i<18;i++){const d=document.createElement("div"),a=i/18*6.283,r=90+Math.random()*120;d.className="spark";
+  Object.assign(d.style,{left:x+"px",top:y+"px",background:["#22d3ee","#818cf8","#e879f9"][i%3]});document.body.append(d);
+  d.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(0)`,opacity:0}],{duration:900,easing:"cubic-bezier(.1,.8,.3,1)",fill:"forwards"}).onfinish=()=>d.remove()}}
+function card(id,name){if(cards[id])return cards[id];const c=document.createElement("div");c.className="card";
+ c.innerHTML='<div class="pic">📄</div><div class="name"></div><div class="bar"><i></i></div><div class="meta"></div>';
+ c.querySelector(".name").textContent=name;$("#grid").prepend(c);return cards[id]=c}
+function progress(c,p,text){c.querySelector("i").style.width=p*100+"%";c.querySelector(".meta").textContent=text}
+function open(m){const url=`/file/${m.id}?k=${K}`,a=document.createElement("a");a.href=url;
+ if(!isImg(m.name))return a.click();
+ const view=$("#view"),s=view.querySelector("a");view.style.backgroundImage=`url("${url}")`;s.href=url;view.style.display="block";
+ view.querySelector("button").onclick=()=>view.style.display="none"}
+async function networks(){try{const list=await (await fetch(`/addresses?k=${K}`)).json(),s=$("#net");s.innerHTML="";
+ list.forEach((n,i)=>s.add(new Option(n.label,i)));s.value=Math.max(0,list.findIndex(n=>new URL(n.url).host===location.host));
+ const pick=()=>{$("#code").src=list[s.value].qr;$("#url").textContent=list[s.value].url};s.onchange=pick;pick()}
+ catch{$("#url").textContent="Cannot reach the laptop. Check that FlickDrop is running."}}
+const es=new EventSource(`/events?k=${K}&id=${ME}`);
+es.onopen=()=>$("#status").textContent=ready();
+es.onerror=()=>$("#status").textContent="Disconnected. Scan the QR again.";
+es.onmessage=e=>{const m=JSON.parse(e.data);
+ if(m.t==="drag")return drag(m);
+ if(m.from===ME)return;
+ if(m.t==="progress")progress(card(m.id,m.name),m.p,`${Math.round(m.p*100)}% · ${(m.bps/1048576).toFixed(1)} MB/s`);
+ if(m.t==="failed")progress(card(m.id,m.name),0,"Interrupted. Send again.");
+ if(m.t!=="done"||seen.has(m.id))return;seen.add(m.id);
+ const c=card(m.id,m.name);progress(c,1,`Tap to open · ${(m.size/1048576).toFixed(1)} MB`);c.querySelector(".name").textContent=m.name;
+ if(isImg(m.name)){const p=c.querySelector(".pic");p.textContent="";p.style.backgroundImage=`url("/file/${m.id}?k=${K}")`}
+ c.onclick=()=>open(m);
+ if(tab!=="recv")$("#badge").textContent=++unread;
+ else if(!flown.delete(m.from)){const r=c.getBoundingClientRect();ring(r.left+r.width/2,r.top+r.height/2)}
+ navigator.vibrate?.(40)};
+</script></body></html>

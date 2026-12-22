@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlickDrop</title><link rel="icon" type="image/png" href="/logo.png"><link rel="apple-touch-icon" href="/logo.png"><style>
+*{box-sizing:border-box;margin:0}
+:root{--glass:linear-gradient(145deg,#ffffff1c,#ffffff08);--edge:1px solid #ffffff22;--grad:linear-gradient(100deg,#22d3ee,#6366f1 45%,#d946ef)}
+html{background:#070918}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;filter:blur(40px);background:radial-gradient(circle at 25% 30%,#4f46e577,transparent 35%),radial-gradient(circle at 75% 25%,#d946ef55,transparent 32%),radial-gradient(circle at 60% 78%,#06b6d455,transparent 35%);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate3d(6%,-5%,0) rotate(14deg) scale(1.12)}}
+.brand{font-weight:800;font-size:26px;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.by{font-size:13px;opacity:.8;letter-spacing:.04em}.by b{color:#a5b4fc}
+header,footer{text-align:center}
+footer{font-size:13px;opacity:.75;padding:6px}
+@keyframes radar{from{transform:scale(.4);opacity:.8}to{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){body::before,.radar i{animation:none!important}}
+body{font:15px "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#eef;min-height:100vh;display:grid;grid-template:auto 1fr auto/310px 1fr;gap:18px 24px;padding:18px 24px;overflow-x:hidden}
+header,footer{grid-column:1/-1}
+aside,main,header{background:var(--glass);border:var(--edge);backdrop-filter:blur(18px);box-shadow:0 20px 60px #0006}
+header{border-radius:20px;padding:12px}
+aside{border-radius:24px;padding:20px;text-align:center}
+aside img{width:220px;border-radius:18px;margin:14px 0;padding:4px;background:var(--grad)}
+select{width:100%;margin-top:10px;padding:9px;border-radius:10px;border:var(--edge);background:#151a38;color:#eef;font:inherit;font-size:13px}
+small{opacity:.55;word-break:break-all;display:block;margin-top:8px}
+#dot{display:inline-block;margin-top:14px;padding:6px 16px;border-radius:20px;background:#ffffff14}
+#dot.on{background:#059669;box-shadow:0 0 24px #10b98199}
+button{margin:12px 4px 0;border:0;border-radius:14px;padding:10px 18px;background:var(--grad);color:#fff;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 8px 24px #6366f166}
+main{border-radius:28px;padding:26px;transition:.25s;position:relative;overflow:hidden}
+main.over{border-color:#a5b4fc;box-shadow:0 0 60px #6366f1aa inset;transform:scale(1.01)}
+h1{font-size:24px}p{opacity:.72;margin-top:6px}
+#grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px;position:relative}
+.radar{position:absolute;left:50%;top:60%;width:240px;height:240px;margin:-120px;display:grid;place-items:center;font-size:54px;pointer-events:none}
+.radar i{position:absolute;inset:0;border:2px solid #818cf8;border-radius:50%;animation:radar 3s ease-out infinite}
+.radar i:nth-child(2){animation-delay:1s}.radar i:nth-child(3){animation-delay:2s}
+main:has(.card) .radar{display:none}
+.card{width:165px;background:var(--glass);border:var(--edge);border-radius:20px;padding:10px;animation:pop .5s cubic-bezier(.2,1.6,.4,1);overflow:hidden;cursor:grab;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #6366f166}
+.pic{height:125px;border-radius:13px;background:#ffffff12 center/cover;display:grid;place-items:center;font-size:40px}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:8px;font-size:13px}
+.bar{height:6px;background:#ffffff1c;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .15s}
+.meta{font-size:11px;opacity:.65;margin-top:5px}
+#glow{position:fixed;width:280px;height:460px;margin:-230px -140px;border-radius:50%;background:radial-gradient(closest-side,#e0e7ffcc,#6366f166 50%,transparent);pointer-events:none;opacity:0;transition:opacity .25s;z-index:8}
+#ghost{position:fixed;left:0;top:0;border-radius:24px;background:#6366f1 center/cover;box-shadow:0 30px 70px #000a,0 0 70px #818cf8aa;pointer-events:none;opacity:0;z-index:9;display:grid;place-items:center;font-size:64px}
+.ring{position:fixed;width:40px;height:40px;margin:-20px;border:3px solid #a5b4fc;border-radius:50%;pointer-events:none;z-index:10;animation:ring .8s ease-out forwards}
+.spark{position:fixed;width:9px;height:9px;margin:-4px;border-radius:50%;pointer-events:none;z-index:10}
+@keyframes ring{to{transform:scale(9);opacity:0}}@keyframes pop{from{transform:scale(.3);opacity:0}}
+@media(max-width:780px){body{grid-template:auto auto 1fr auto/1fr;padding:12px}}
+</style></head><body>
+<header><img src="/logo.png" alt="" width="56" height="56" draggable="false"><div class="brand">FlickDrop</div><div class="by">Created by <b>Anshul Sharma</b></div></header>
+<aside><h2>Connect your phone</h2><img id="qr" alt="QR code"><p>Scan with your phone or tablet camera.</p><select id="net" aria-label="Network"></select><small id="url"></small><div id="dot">Waiting for phone</div><br><small>Files are saved in: <span id="folder"></span></small><button id="choose">Change save folder</button><button id="open">Open received folder</button><button id="refresh">Refresh networks</button><button id="quit">Quit FlickDrop</button></aside>
+<main id="zone"><h1>Drop zone</h1><p>Keep your phone beside this screen, then drag a photo off the phone towards the laptop. Drag files from your desktop onto this box to send them to your phone.</p><div id="grid"></div><div class="radar"><i></i><i></i><i></i>📲</div></main>
+<footer>FlickDrop · Created by <b>Anshul Sharma</b></footer>
+<div id="glow"></div><div id="ghost"></div>
+<script>
+const K="__KEY__",$=s=>document.querySelector(s),ghost=$("#ghost"),cards={};
+const isImg=n=>/\.(jpe?g|png|gif|webp|bmp)$/i.test(n);
+const glow=$("#glow");
+let pos={x:-999,y:0},target={...pos},gw=240,gh=240,side="left",show=false,flying=false,hideT;
+const at=(x,y,s=1)=>`translate(${x-gw/2}px,${y-gh/2}px) scale(${s})`;
+(function frame(){ if(!flying){ pos.x+=(target.x-pos.x)*.45; pos.y+=(target.y-pos.y)*.45; ghost.style.transform=at(pos.x,pos.y); ghost.style.opacity=show?1:0;} requestAnimationFrame(frame)})();
+/* The phone sends the photo's centre and size in "phone widths". Mapping them past our edge makes one continuous screen. */
+function drag(m){
+ clearTimeout(hideT);
+ const S=Math.min(380,innerWidth*.32), left=m.side!=="right";   // left = laptop sits left of the phone
+ const x=left?innerWidth+m.cx*S:(m.cx-1)*S, y=Math.max(0,Math.min(1,m.cy))*innerHeight;
+ if(m.phase==="start"){ ghost.getAnimations().forEach(a=>a.cancel()); flying=false; side=m.side;
+  gw=Math.max(40,Math.min(1,m.w)*S); gh=gw*Math.max(.3,Math.min(2.5,m.aspect));
+  Object.assign(ghost.style,{width:gw+"px",height:gh+"px",backgroundImage:m.thumb&&m.thumb.startsWith("data:image/")?`url("${m.thumb}")`:""});
+  ghost.textContent=m.thumb?"":"📄"; pos={x,y}; }
+ target={x,y}; show=true;
+ const near=Math.max(0,Math.min(1,1-(left?m.cx:1-m.cx)*1.6));
+ Object.assign(glow.style,{left:(left?innerWidth:0)+"px",top:y+"px",opacity:near});
+ if(m.phase==="cancel"){ target.x=left?innerWidth+gw:-gw; glow.style.opacity=0; hideT=setTimeout(()=>show=false,300); }
+ if(m.phase==="throw"){ flying=true; glow.style.opacity=0;
+  const tx=left?innerWidth-gw*.85:gw*.85, ty=Math.max(gh*.6,Math.min(innerHeight-gh*.6,y));
+  const r=$("#zone").getBoundingClientRect();
+  const a=ghost.animate([{transform:ghost.style.transform,opacity:1},
+   {transform:at(tx,ty,1.12),opacity:1,offset:.35},
+   {transform:at(tx,ty,1),opacity:1,offset:.65},
+   {transform:at(r.left+100,r.top+170,.3),opacity:0}],{duration:1300,easing:"cubic-bezier(.3,.7,.2,1)",fill:"forwards"});
+  setTimeout(()=>ring(tx,ty),400);
+  a.onfinish=()=>{show=false;flying=false;ghost.style.opacity=0;pos={x:-999,y:0};target={...pos};a.cancel()}; }
+ else hideT=setTimeout(()=>{show=false;glow.style.opacity=0},6000);
+}
+function ring(x,y){const e=document.createElement("div");e.className="ring";e.style.left=x+"px";e.style.top=y+"px";document.body.append(e);setTimeout(()=>e.remove(),900);
+ for(let i=0;i<18;i++){const d=document.createElement("div"),a=i/18*6.283,r=90+Math.random()*120;d.className="spark";
+  Object.assign(d.style,{left:x+"px",top:y+"px",background:["#22d3ee","#818cf8","#e879f9"][i%3]});document.body.append(d);
+  d.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(0)`,opacity:0}],{duration:900,easing:"cubic-bezier(.1,.8,.3,1)",fill:"forwards"}).onfinish=()=>d.remove()}}
+async function networks(){const list=await (await fetch("/addresses")).json(),s=$("#net");s.innerHTML="";
+ list.forEach((n,i)=>s.add(new Option(n.label,i)));const pick=()=>{$("#qr").src=list[s.value].qr;$("#url").textContent=list[s.value].url};s.onchange=pick;pick()}
+$("#refresh").onclick=networks;networks();
+function card(id,name){ if(cards[id])return cards[id]; const c=document.createElement("div");c.className="card";
+ c.innerHTML='<div class="pic">📄</div><div class="name"></div><div class="bar"><i></i></div><div class="meta"></div>';
+ c.querySelector(".name").textContent=name; $("#grid").prepend(c); return cards[id]=c; }
+function progress(c,p,text){c.querySelector("i").style.width=p*100+"%";c.querySelector(".meta").textContent=text}
+const es=new EventSource(`/events?role=laptop&k=${K}`);
+es.onerror=()=>{$("#dot").textContent="Disconnected. Restart FlickDrop.";$("#dot").className=""};
+es.onmessage=e=>{const m=JSON.parse(e.data);
+ if(m.t==="phone"){$("#dot").textContent=m.on?"Phone connected":"Waiting for phone";$("#dot").className=m.on?"on":""}
+ if(m.t==="drag")drag(m);
+ if(m.t==="progress")progress(card(m.id,m.name),m.p,`${Math.round(m.p*100)}% · ${(m.bps/1048576).toFixed(1)} MB/s`);
+ if(m.t==="failed")progress(card(m.id,m.name),0,"Interrupted. Send again.");
+ if(m.t==="done"){const c=card(m.id,m.name),url=`${location.origin}/file/${m.id}?k=${K}`;progress(c,1,"Saved to "+m.folder);
+  c.querySelector(".name").textContent=m.name;
+  if(isImg(m.name)){const p=c.querySelector(".pic");p.textContent="";p.style.backgroundImage=`url("${url}")`}
+  c.draggable=true;c.ondragstart=ev=>{ev.dataTransfer.setData("DownloadURL",`application/octet-stream:${m.name.replace(/:/g,"_")}:${url}`)};}
+};
+let n=0;
+function send(f){const id="out"+n++,c=card(id,f.name),x=new XMLHttpRequest();
+ x.open("POST",`/upload?to=phone&k=${K}&name=${encodeURIComponent(f.name)}`);
+ x.upload.onprogress=e=>progress(c,e.loaded/e.total,"Sending "+Math.round(e.loaded/e.total*100)+"%");
+ x.onload=()=>progress(c,1,x.status===200?"Ready on your phone":"Failed");x.onerror=()=>progress(c,0,"Failed");x.send(f);}
+const z=$("#zone"),hasFiles=e=>e.dataTransfer.types.includes("Files")&&!e.dataTransfer.types.includes("downloadurl");
+addEventListener("dragover",e=>{e.preventDefault();z.classList.toggle("over",hasFiles(e))});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)z.classList.remove("over")});
+addEventListener("drop",e=>{e.preventDefault();z.classList.remove("over");if(!hasFiles(e))return;ring(e.clientX,e.clientY);[...e.dataTransfer.files].forEach(send)});
+const showFolder=d=>{if(d.folder)$("#folder").textContent=d.folder};
+fetch(`/folder?k=${K}`).then(r=>r.json()).then(showFolder);
+$("#choose").onclick=async()=>{const b=$("#choose");b.disabled=true;
+ try{const d=await (await fetch(`/folder?k=${K}`,{method:"POST"})).json();showFolder(d);if(d.error||d.warning)alert(d.error||d.warning)}
+ catch{alert("Could not change the folder. Is FlickDrop still running?")}
+ b.disabled=false};
+$("#quit").onclick=async()=>{if(!confirm("Stop FlickDrop? Any transfer in progress will be cancelled."))return;
+ es.close();try{await fetch(`/quit?k=${K}`,{method:"POST"})}catch{}
+ document.body.innerHTML='<header><div class="brand">FlickDrop has stopped</div><p>You can close this window.</p></header>'};
+$("#open").onclick=()=>fetch(`/open?k=${K}`,{method:"POST"});
+</script></body></html>
